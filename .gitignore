@@ -1,0 +1,11 @@
+.vs/
+bin/
+obj/
+TestResults/
+node_modules/
+.angular/
+dist/
+.env
+!.env.example
+playwright-report/
+test-results/
