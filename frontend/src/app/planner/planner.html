@@ -1,14 +1,10 @@
 ﻿<main class="planner">
-  <header class="page-header">
-    <div>
-      <h1>Planner</h1>
-      <p class="range" aria-live="polite">{{ rangeLabel() }}</p>
-    </div>
-    <p>Sample data</p>
-  </header>
-
   <section class="schedule" aria-label="Schedule">
     <div class="toolbar">
+      <div class="period-heading">
+        <h1>Planner</h1>
+        <p class="range" aria-live="polite">{{ rangeLabel() }}</p>
+      </div>
       <div class="view-controls" role="group" aria-label="Group timeline by">
         <button
           pButton
@@ -188,15 +184,7 @@
               }
             </div>
             <div class="tracks">
-              <div class="day-grid guides" aria-hidden="true">
-                @for (date of days(); track date.value) {
-                  <div
-                    [class.weekend]="detailed() && date.weekend"
-                    [class.month-boundary]="date.first"
-                    [class.today]="date.value === currentDay"
-                  ></div>
-                }
-              </div>
+              <ng-container [ngTemplateOutlet]="dateGuides" />
               <div class="day-grid bars">
                 @for (bar of row.bars; track bar.id) {
                   @if (columns(bar); as placement) {
@@ -217,7 +205,23 @@
             </div>
           </div>
         }
+        <div class="timeline-floor" aria-hidden="true">
+          <div class="row-label"></div>
+          <div class="tracks"><ng-container [ngTemplateOutlet]="dateGuides" /></div>
+        </div>
       </div>
     </div>
   </section>
 </main>
+
+<ng-template #dateGuides>
+  <div class="day-grid guides" aria-hidden="true">
+    @for (date of days(); track date.value) {
+      <div
+        [class.weekend]="detailed() && date.weekend"
+        [class.month-boundary]="date.first"
+        [class.today]="date.value === currentDay"
+      ></div>
+    }
+  </div>
+</ng-template>

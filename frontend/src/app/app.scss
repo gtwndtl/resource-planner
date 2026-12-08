@@ -1,8 +1,24 @@
+:host {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+router-outlet {
+  display: none;
+}
+
+@media (min-width: 651px) {
+  :host {
+    height: 100dvh;
+  }
+}
+
 .app-header {
   display: flex;
   align-items: center;
   gap: clamp(1rem, 4vw, 3rem);
-  padding-inline: clamp(1rem, 4vw, 4rem);
+  padding-inline: 1rem;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }

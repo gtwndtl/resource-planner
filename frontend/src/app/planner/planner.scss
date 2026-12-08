@@ -1,37 +1,34 @@
 ﻿:host {
   display: block;
+  min-width: 0;
+  min-height: 0;
 }
-
-.planner {
-  max-width: 100rem;
-  margin: auto;
-  padding: 2rem clamp(0.8rem, 4vw, 4rem);
-}
-.page-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.2rem;
+.planner,
+.schedule {
+  height: 100%;
 }
 h1 {
-  margin: 0 0 0.32rem;
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-  font-weight: 680;
-  letter-spacing: -0.06em;
-}
-.page-header p {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 1.25rem;
+  font-weight: 680;
+  letter-spacing: -0.04em;
 }
+.period-heading {
+  margin-right: auto;
+}
+.range {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .range,
 .row-detail {
   font-variant-numeric: tabular-nums;
 }
 .schedule {
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   background: var(--surface);
 }
 .toolbar,
@@ -42,10 +39,9 @@ h1 {
   gap: 0.35rem;
 }
 .toolbar {
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  padding: 0.7rem;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--line);
 }
 .view-controls {
@@ -59,18 +55,20 @@ h1 {
 }
 .scroll {
   overflow: auto;
-  max-height: 69vh;
-  border-radius: 0 0 0.75rem 0.75rem;
 }
 .timeline {
   --label-width: 16rem;
   min-width: 49rem;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 .timeline.detailed {
   min-width: max(100%, calc(var(--label-width) + var(--days) * 2.7rem));
 }
 .timeline-header,
-.timeline-row {
+.timeline-row,
+.timeline-floor {
   display: grid;
   grid-template-columns: var(--label-width) minmax(0, 1fr);
   border-bottom: 1px solid var(--line);
@@ -81,8 +79,13 @@ h1 {
   z-index: 3;
   background: #eaf0f8;
 }
-.timeline-row:last-child {
+.timeline-floor {
+  flex: 1;
   border: 0;
+}
+.timeline-floor .row-label {
+  min-height: 0;
+  padding: 0;
 }
 .row-label {
   position: sticky;
@@ -103,7 +106,8 @@ h1 {
 }
 .group .row-label,
 .group .tracks {
-  background: #f6f8fc;
+  position: relative;
+  display: grid;
 }
 .role .row-label {
   background: #f5f7fa;
@@ -167,7 +171,7 @@ h1 {
 }
 .tracks {
   position: relative;
-  align-content: center;
+  display: grid;
 }
 .guides {
   position: absolute;
@@ -186,8 +190,9 @@ h1 {
 .bars {
   position: relative;
   grid-auto-flow: dense;
+  grid-auto-rows: minmax(1.8rem, 1fr);
   gap: 0.25rem 0;
-  padding-block: 0.4rem;
+  padding-block: 0.22rem;
 }
 .bar,
 .list-assignment {
@@ -199,6 +204,8 @@ h1 {
   background: #e1e9fc;
 }
 .bar {
+  align-content: center;
+  margin-inline: 1px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -217,8 +224,8 @@ h1 {
 }
 
 @media (max-width: 650px) {
-  .planner {
-    padding-top: 1.35rem;
+  .period-heading {
+    flex-basis: 100%;
   }
   .mobile-list {
     display: block;
@@ -231,6 +238,7 @@ h1 {
   }
   .scroll.show-mobile {
     display: block;
+    height: 70dvh;
   }
   .timeline {
     --label-width: 9rem;

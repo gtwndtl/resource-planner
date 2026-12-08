@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   LucideChevronDown,
@@ -69,6 +70,7 @@ function plannedWork({ people, hours }: ReturnType<typeof summarize>): string {
 @Component({
   selector: 'app-planner',
   imports: [
+    NgTemplateOutlet,
     ButtonModule,
     SelectModule,
     FormsModule,
