@@ -1,6 +1,6 @@
 # Resource Planner
 
-I'm building a weekly calendar for assigning people to projects and spotting days when someone has too much work booked. The Angular app and ASP.NET Core API are set up. The first feature will be the weekly view with sample assignments.
+Resource Planner shows when people are assigned to projects and how many hours each role has booked. The Planner currently uses sample data. Open it to see three months by project, expand a project to see its roles and people, or switch to the person view.
 
 ## Run locally
 

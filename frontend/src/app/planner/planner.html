@@ -1,0 +1,122 @@
+<main class="planner">
+  <header class="page-header">
+    <h1>Resource Planner</h1>
+    <p>Sample data</p>
+  </header>
+
+  <section class="schedule" aria-label="Schedule">
+    <div class="toolbar">
+      <div class="view-controls" role="group" aria-label="Group timeline by">
+        <button
+          mat-button
+          type="button"
+          [class.selected]="view() === 'project'"
+          [attr.aria-pressed]="view() === 'project'"
+          (click)="view.set('project')"
+        >
+          By project
+        </button>
+        <button
+          mat-button
+          type="button"
+          [class.selected]="view() === 'person'"
+          [attr.aria-pressed]="view() === 'person'"
+          (click)="view.set('person')"
+        >
+          By person
+        </button>
+      </div>
+      <div class="date-controls">
+        <button mat-button type="button" aria-label="Previous period" (click)="move(-1)">‹</button>
+        <button mat-button type="button" (click)="anchor.set(currentDay)">Today</button>
+        <button mat-button type="button" aria-label="Next period" (click)="move(1)">›</button>
+        <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
+      </div>
+      <label class="zoom">
+        <span>Show</span>
+        <select #period (change)="zoom.set(zoomOptions[period.selectedIndex].value)">
+          @for (option of zoomOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === zoom()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="scroll" tabindex="0" role="region" aria-label="Scrollable timeline">
+      <div class="timeline" [class.detailed]="detailed()" [style.--days]="dayCount()">
+        <div class="timeline-header">
+          <div class="row-label header-label">
+            {{ view() === 'project' ? 'Project' : 'Person' }}
+          </div>
+          <div class="dates">
+            <div class="day-grid months">
+              @for (heading of headings(); track heading.day) {
+                <div [style.grid-column]="'span ' + heading.span">{{ heading.label }}</div>
+              }
+            </div>
+            @if (detailed()) {
+              <div class="day-grid dates-by-day">
+                @for (date of days(); track date.value) {
+                  <div [class.weekend]="date.weekend" [class.today]="date.value === currentDay">
+                    <span>{{ date.weekday }}</span>
+                    <strong>{{ date.number }}</strong>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        @for (row of rows(); track row.id) {
+          <div class="timeline-row" [class.group]="row.depth === 0" [class.role]="row.depth === 1">
+            <div class="row-label" [style.--depth]="row.depth">
+              @if (view() === 'project' && row.depth === 0) {
+                <button
+                  type="button"
+                  class="expand"
+                  [attr.aria-expanded]="expanded().has(row.id)"
+                  (click)="toggle(row.id)"
+                >
+                  <span class="chevron" aria-hidden="true"></span>{{ row.label }}
+                </button>
+              } @else {
+                <span class="row-name">{{ row.label }}</span>
+              }
+              <span class="row-detail">{{ row.detail }}</span>
+            </div>
+            <div class="tracks">
+              <div class="day-grid guides" aria-hidden="true">
+                @for (date of days(); track date.value) {
+                  <div
+                    [class.weekend]="detailed() && date.weekend"
+                    [class.month-boundary]="date.first"
+                    [class.today]="date.value === currentDay"
+                  ></div>
+                }
+              </div>
+              <div class="day-grid bars">
+                @for (bar of row.bars; track bar.id) {
+                  @if (columns(bar); as placement) {
+                    <div
+                      class="bar"
+                      role="img"
+                      [attr.data-tone]="bar.tone"
+                      [style.grid-column]="placement"
+                      tabindex="0"
+                      [attr.aria-label]="bar.label + ', ' + bar.details"
+                      [title]="bar.label + ' · ' + bar.details"
+                    >
+                      {{ bar.label }}
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</main>
