@@ -1,24 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Planner } from './planner/planner';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
+describe('Planner page', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '', component: Planner }])],
+    });
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
+  it('opens by project for three months and can switch to people', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    const page = harness.routeNativeElement!;
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Resource Planner');
+    expect(page.querySelector('h1')?.textContent).toBe('Planner');
+    expect(page.querySelector('.months')?.children).toHaveLength(3);
+    expect(page.querySelector('[aria-expanded="true"]')?.textContent).toContain('Customer Portal');
+
+    page.querySelectorAll<HTMLButtonElement>('.view-controls button')[1].click();
+    harness.detectChanges();
+    expect(page.querySelectorAll('.timeline-row')).toHaveLength(6);
+    expect(page.textContent).toContain('Mina S.');
   });
 });

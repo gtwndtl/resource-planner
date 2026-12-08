@@ -1,6 +1,6 @@
 # Resource Planner
 
-I'm building a weekly calendar for assigning people to projects and spotting days when someone has too much work booked. The Angular app and ASP.NET Core API are set up. The first feature will be the weekly view with sample assignments.
+Resource Planner shows when people are assigned to projects and how many hours each role has booked. The Planner currently uses sample data. Open it to see three months by project, expand a project to see its roles and people, or switch to the person view.
 
 ## Run locally
 
@@ -13,6 +13,14 @@ npm start
 ```
 
 Open [localhost:4200](http://localhost:4200). In a second terminal, start the API from the repository root.
+
+The UI uses PrimeNG with a custom Aura theme. If you have a [PrimeUI Community key](https://primeui.dev/licenses/community), save it in your local browser console and reload:
+
+```js
+localStorage.setItem('primeui-license', 'YOUR_KEY');
+```
+
+Keep your key out of Git. PrimeNG may show a license notice when no key is configured.
 
 ```sh
 dotnet run --project backend/ResourcePlanner.Api.csproj --launch-profile http

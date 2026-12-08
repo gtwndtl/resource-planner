@@ -1,0 +1,45 @@
+:host {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+router-outlet {
+  display: none;
+}
+
+@media (min-width: 651px) {
+  :host {
+    height: 100dvh;
+  }
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding-inline: 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand,
+nav a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.brand {
+  gap: 0.65rem;
+  letter-spacing: -0.025em;
+}
+
+nav a {
+  padding: 1.2rem 0.15rem;
+  box-shadow: inset 0 -2px var(--accent);
+  color: var(--accent);
+  font-size: 0.85rem;
+}
