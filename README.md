@@ -14,6 +14,14 @@ npm start
 
 Open [localhost:4200](http://localhost:4200). In a second terminal, start the API from the repository root.
 
+The UI uses PrimeNG with a custom Aura theme. If you have a [PrimeUI Community key](https://primeui.dev/licenses/community), save it in your local browser console and reload:
+
+```js
+localStorage.setItem('primeui-license', 'YOUR_KEY');
+```
+
+Keep your key out of Git. PrimeNG may show a license notice when no key is configured.
+
 ```sh
 dotnet run --project backend/ResourcePlanner.Api.csproj --launch-profile http
 ```

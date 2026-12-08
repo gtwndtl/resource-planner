@@ -1,13 +1,28 @@
-@use '@angular/material' as mat;
+@use '@fontsource-variable/inter';
 
-html {
+:root {
+  --app-bg: #f3f6fa;
+  --surface: #fff;
+  --ink: #182942;
+  --muted: #54647a;
+  --line: #dce5ef;
+  --accent: #284b8f;
   color-scheme: light;
-  @include mat.theme((color: mat.$azure-palette, typography: system-ui, density: 0));
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  color: var(--ink);
 }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  background: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background: var(--app-bg);
+}
+
+button,
+select {
+  font: inherit;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

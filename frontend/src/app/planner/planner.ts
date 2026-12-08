@@ -1,5 +1,14 @@
 import { Component, computed, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { FormsModule } from '@angular/forms';
+import {
+  LucideChevronDown,
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideList,
+  LucideCalendarDays,
+} from '@lucide/angular';
+import { ButtonModule } from 'primeng/button';
+import { SelectModule } from 'primeng/select';
 import {
   asDate,
   intersection,
@@ -27,6 +36,7 @@ interface Row {
   id: string;
   label: string;
   detail: string;
+  period?: string;
   depth: number;
   bars: Bar[];
 }
@@ -58,7 +68,16 @@ function plannedWork({ people, hours }: ReturnType<typeof summarize>): string {
 
 @Component({
   selector: 'app-planner',
-  imports: [MatButtonModule],
+  imports: [
+    ButtonModule,
+    SelectModule,
+    FormsModule,
+    LucideChevronDown,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideList,
+    LucideCalendarDays,
+  ],
   templateUrl: './planner.html',
   styleUrl: './planner.scss',
 })
@@ -67,6 +86,7 @@ export class Planner {
   protected readonly anchor = signal(this.currentDay);
   protected readonly zoom = signal<Zoom>('quarter');
   protected readonly view = signal<'project' | 'person'>('project');
+  protected readonly mobileTimeline = signal(false);
   protected readonly expanded = signal<ReadonlySet<string>>(new Set(['portal']));
   protected readonly zoomOptions: { value: Zoom; label: string }[] = [
     { value: 'week', label: '1 week' },
@@ -134,7 +154,8 @@ export class Planner {
           id: project.id,
           label: project.name,
           depth: 0,
-          detail: `${dateLabel(project)} · ${plannedWork(total)}`,
+          period: dateLabel(project),
+          detail: plannedWork(total),
           bars: [{ ...project, label: project.name, details: dateLabel(project) }],
         },
       ];

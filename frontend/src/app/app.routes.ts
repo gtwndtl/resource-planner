@@ -1,4 +1,4 @@
 import { Routes } from '@angular/router';
-import { Planner } from './planner/planner';
-
-export const routes: Routes = [{ path: '', component: Planner }];
+export const routes: Routes = [
+  { path: '', loadComponent: () => import('./planner/planner').then((module) => module.Planner) },
+];

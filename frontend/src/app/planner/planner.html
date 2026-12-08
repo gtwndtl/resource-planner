@@ -1,6 +1,9 @@
-<main class="planner">
+﻿<main class="planner">
   <header class="page-header">
-    <h1>Resource Planner</h1>
+    <div>
+      <h1>Planner</h1>
+      <p class="range" aria-live="polite">{{ rangeLabel() }}</p>
+    </div>
     <p>Sample data</p>
   </header>
 
@@ -8,7 +11,9 @@
     <div class="toolbar">
       <div class="view-controls" role="group" aria-label="Group timeline by">
         <button
-          mat-button
+          pButton
+          size="small"
+          [text]="view() !== 'project'"
           type="button"
           [class.selected]="view() === 'project'"
           [attr.aria-pressed]="view() === 'project'"
@@ -17,7 +22,9 @@
           By project
         </button>
         <button
-          mat-button
+          pButton
+          size="small"
+          [text]="view() !== 'person'"
           type="button"
           [class.selected]="view() === 'person'"
           [attr.aria-pressed]="view() === 'person'"
@@ -27,24 +34,115 @@
         </button>
       </div>
       <div class="date-controls">
-        <button mat-button type="button" aria-label="Previous period" (click)="move(-1)">‹</button>
-        <button mat-button type="button" (click)="anchor.set(currentDay)">Today</button>
-        <button mat-button type="button" aria-label="Next period" (click)="move(1)">›</button>
-        <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          aria-label="Previous period"
+          (click)="move(-1)"
+        >
+          <svg lucideChevronLeft size="16" aria-hidden="true"></svg>
+        </button>
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (click)="anchor.set(currentDay)"
+        >
+          Today
+        </button>
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          aria-label="Next period"
+          (click)="move(1)"
+        >
+          <svg lucideChevronRight size="16" aria-hidden="true"></svg>
+        </button>
+        <p-select
+          [options]="zoomOptions"
+          optionLabel="label"
+          optionValue="value"
+          ariaLabel="Range"
+          size="small"
+          [ngModel]="zoom()"
+          (ngModelChange)="zoom.set($event)"
+        >
+          <ng-template #dropdownicon
+            ><svg lucideChevronDown size="16" aria-hidden="true"></svg
+          ></ng-template>
+        </p-select>
       </div>
-      <label class="zoom">
-        <span>Show</span>
-        <select #period (change)="zoom.set(zoomOptions[period.selectedIndex].value)">
-          @for (option of zoomOptions; track option.value) {
-            <option [value]="option.value" [selected]="option.value === zoom()">
-              {{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
+      <button
+        pButton
+        size="small"
+        [text]="true"
+        type="button"
+        class="mobile-switch"
+        [attr.aria-pressed]="mobileTimeline()"
+        (click)="mobileTimeline.set(!mobileTimeline())"
+      >
+        @if (mobileTimeline()) {
+          <svg lucideList size="16" aria-hidden="true"></svg> Show list
+        } @else {
+          <svg lucideCalendarDays size="16" aria-hidden="true"></svg> Show timeline
+        }
+      </button>
     </div>
 
-    <div class="scroll" tabindex="0" role="region" aria-label="Scrollable timeline">
+    @if (!mobileTimeline()) {
+      <div class="mobile-list" aria-label="Schedule list">
+        @for (row of rows(); track row.id) {
+          <div
+            class="list-row"
+            [class.group]="row.depth === 0"
+            [class.role]="row.depth === 1"
+            [style.--depth]="row.depth"
+          >
+            @if (view() === 'project' && row.depth === 0) {
+              <button
+                type="button"
+                class="expand"
+                [attr.aria-expanded]="expanded().has(row.id)"
+                (click)="toggle(row.id)"
+              >
+                <svg lucideChevronRight size="15" aria-hidden="true"></svg>{{ row.label }}
+              </button>
+            } @else {
+              <strong>{{ row.label }}</strong>
+            }
+            <span class="row-detail">{{ row.detail }}</span>
+            @if (row.period) {
+              <span class="row-detail period">{{ row.period }}</span>
+            }
+            @if (view() === 'person') {
+              @for (bar of row.bars; track bar.id) {
+                @if (columns(bar)) {
+                  <span class="list-assignment" [attr.data-tone]="bar.tone">
+                    {{ bar.label }} <small>{{ bar.details }}</small>
+                  </span>
+                }
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div
+      class="scroll"
+      [class.show-mobile]="mobileTimeline()"
+      tabindex="0"
+      role="region"
+      aria-label="Scrollable timeline"
+    >
       <div class="timeline" [class.detailed]="detailed()" [style.--days]="dayCount()">
         <div class="timeline-header">
           <div class="row-label header-label">
@@ -79,12 +177,15 @@
                   [attr.aria-expanded]="expanded().has(row.id)"
                   (click)="toggle(row.id)"
                 >
-                  <span class="chevron" aria-hidden="true"></span>{{ row.label }}
+                  <svg lucideChevronRight size="15" aria-hidden="true"></svg>{{ row.label }}
                 </button>
               } @else {
                 <span class="row-name">{{ row.label }}</span>
               }
               <span class="row-detail">{{ row.detail }}</span>
+              @if (row.period) {
+                <span class="row-detail period">{{ row.period }}</span>
+              }
             </div>
             <div class="tracks">
               <div class="day-grid guides" aria-hidden="true">
@@ -106,7 +207,7 @@
                       [style.grid-column]="placement"
                       tabindex="0"
                       [attr.aria-label]="bar.label + ', ' + bar.details"
-                      [title]="bar.label + ' · ' + bar.details"
+                      [title]="bar.label + ' ยท ' + bar.details"
                     >
                       {{ bar.label }}
                     </div>
