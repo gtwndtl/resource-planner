@@ -4,7 +4,20 @@
     Resource Planner
   </a>
   <nav aria-label="Main navigation">
-    <a routerLink="/" aria-current="page">Planner</a>
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      ><svg lucideCalendarDays size="17" aria-hidden="true"></svg>Calendar</a
+    >
+    <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page"
+      ><svg lucideFolder size="17" aria-hidden="true"></svg>Projects</a
+    >
+    <a routerLink="/people" routerLinkActive="active" ariaCurrentWhenActive="page"
+      ><svg lucideUsers size="17" aria-hidden="true"></svg>People</a
+    >
   </nav>
+  <app-month-picker [anchor]="plan.anchor()" [today]="plan.currentDay" (choose)="jump($event)" />
 </header>
 <router-outlet />

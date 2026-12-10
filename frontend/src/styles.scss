@@ -1,28 +1,42 @@
 @use '@fontsource-variable/inter';
 
 :root {
-  --app-bg: #f3f6fa;
-  --surface: #fff;
-  --ink: #182942;
-  --muted: #54647a;
-  --line: #dce5ef;
-  --accent: #284b8f;
   color-scheme: light;
-  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  --app-bg: #f6f7f4;
+  --canvas: #fcfcfa;
+  --subtle: #f5f7f3;
+  --hover: #edf2ed;
+  --peach: #f7e4d4;
+  --peach-ink: #805232;
+  --peach-edge: #dca77e;
+  --mint: #e1efe8;
+  --mint-ink: #356254;
+  --mint-edge: #94bdad;
+  --slate: #e5ebee;
+  --slate-ink: #415863;
+  --slate-edge: #a6b8c0;
+  --surface: #fff;
+  --ink: #253b46;
+  --muted: #58676c;
+  --line: #dce2df;
+  --grid: #edf0ed;
+  --accent: #253b46;
+  --selection: #e1ede7;
+  --shadow: 0 2px 5px #253b460c, 0 10px 32px #253b4608;
   color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-
 body {
   margin: 0;
   background: var(--app-bg);
 }
-
 button,
+input,
 select {
   font: inherit;
 }
-
-:where(a, button, [tabindex]):focus-visible {
+:where(a, button, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }

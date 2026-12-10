@@ -1,4 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+
+import { PlannerStore } from './planner-store';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -15,10 +17,8 @@ import {
   intersection,
   isWeekend,
   people,
-  samplePlan,
   shiftPeriod,
   summarize,
-  today,
   visibleRange,
   type Assignment,
   type DateRange,
@@ -27,6 +27,7 @@ import {
 } from './planner-data';
 
 interface Bar extends DateRange {
+  assignment?: Assignment;
   id: string;
   label: string;
   details: string;
@@ -84,10 +85,27 @@ function plannedWork({ people, hours }: ReturnType<typeof summarize>): string {
   styleUrl: './planner.scss',
 })
 export class Planner {
-  protected readonly currentDay = today();
-  protected readonly anchor = signal(this.currentDay);
+  protected readonly plan = inject(PlannerStore);
+  protected readonly currentDay = this.plan.currentDay;
+  protected readonly people = people;
+  protected readonly editing = signal<Assignment | null>(null);
+  protected readonly hours = signal<number | null>(null);
+  protected readonly peak = computed(() => {
+    const assignment = this.editing();
+    return assignment ? this.plan.peakHours(assignment, this.hours() ?? 0) : 0;
+  });
+  protected readonly editorTitle = computed(() => {
+    const assignment = this.editing();
+    return assignment
+      ? people.find((p) => p.id === assignment.personId)?.name +
+          ' / ' +
+          this.plan.projects.find((p) => p.id === assignment.projectId)?.name
+      : '';
+  });
+  protected readonly dateLabel = dateLabel;
+  protected readonly anchor = this.plan.anchor;
   protected readonly zoom = signal<Zoom>('quarter');
-  protected readonly view = signal<'project' | 'person'>('project');
+  protected readonly view = this.plan.view;
   protected readonly mobileTimeline = signal(false);
   protected readonly expanded = signal<ReadonlySet<string>>(new Set(['portal']));
   protected readonly zoomOptions: { value: Zoom; label: string }[] = [
@@ -96,9 +114,11 @@ export class Planner {
     { value: 'quarter', label: '3 months' },
     { value: 'half', label: '6 months' },
   ];
-  private readonly plan = samplePlan(this.currentDay);
   protected readonly range = computed(() => visibleRange(this.anchor(), this.zoom()));
   protected readonly rangeLabel = computed(() => dateLabel(this.range()));
+  protected readonly totals = computed(() =>
+    summarize(this.plan.visibleAssignments(), this.range()),
+  );
   protected readonly dayCount = computed(() => this.range().end - this.range().start + 1);
   protected readonly detailed = computed(() => this.zoom() === 'week' || this.zoom() === 'month');
   protected readonly days = computed(() =>
@@ -130,65 +150,72 @@ export class Planner {
   });
 
   protected readonly rows = computed((): Row[] => {
-    const { projects, assignments } = this.plan;
+    const projects = this.plan.projects.filter(
+      (p) => !this.plan.projectFilter() || this.plan.projectFilter() === p.id,
+    );
+    const assignments = this.plan.visibleAssignments();
     const range = this.range();
     if (this.view() === 'person') {
-      return people.map((person) => ({
-        id: person.id,
-        label: person.name,
-        detail: person.role,
-        depth: 0,
-        bars: assignments
-          .filter((item) => item.personId === person.id)
-          .map((item) => {
-            const project = projects.find((entry) => entry.id === item.projectId);
-            if (!project) throw new Error(`Unknown project ${item.projectId}`);
-            return this.assignmentBar(item, project.name, project.tone);
-          }),
-      }));
+      return people
+        .filter((p) => assignments.some((a) => a.personId === p.id))
+        .map((person) => ({
+          id: person.id,
+          label: person.name,
+          detail: person.role,
+          depth: 0,
+          bars: assignments
+            .filter((item) => item.personId === person.id)
+            .map((item) => {
+              const project = projects.find((entry) => entry.id === item.projectId);
+              if (!project) throw new Error(`Unknown project ${item.projectId}`);
+              return this.assignmentBar(item, project.name, project.tone);
+            }),
+        }));
     }
 
-    return projects.flatMap((project) => {
-      const entries = assignments.filter((item) => item.projectId === project.id);
-      const total = summarize(entries, range);
-      const rows: Row[] = [
-        {
-          id: project.id,
-          label: project.name,
-          depth: 0,
-          period: dateLabel(project),
-          detail: plannedWork(total),
-          bars: [{ ...project, label: project.name, details: dateLabel(project) }],
-        },
-      ];
-      if (!this.expanded().has(project.id)) return rows;
+    return projects
+      .filter((p) => assignments.some((a) => a.projectId === p.id))
+      .flatMap((project) => {
+        const entries = assignments.filter((item) => item.projectId === project.id);
+        const total = summarize(entries, range);
+        const rows: Row[] = [
+          {
+            id: project.id,
+            label: project.name,
+            depth: 0,
+            period: dateLabel(project),
+            detail: plannedWork(total),
+            bars: [{ ...project, label: project.name, details: dateLabel(project) }],
+          },
+        ];
+        if (!this.expanded().has(project.id)) return rows;
 
-      for (const role of roles) {
-        const roleEntries = entries.filter((item) => item.role === role);
-        const subtotal = summarize(roleEntries, range);
-        const visible = roleEntries.filter((item) => intersection(item, range));
-        if (!visible.length) continue;
-        rows.push({
-          id: `${project.id}-${role}`,
-          label: role,
-          depth: 1,
-          detail: plannedWork(subtotal),
-          bars: [],
-        });
-        for (const person of people) {
-          const work = visible.filter((item) => item.personId === person.id);
-          if (!work.length) continue;
+        for (const role of roles) {
+          const roleEntries = entries.filter((item) => item.role === role);
+          const subtotal = summarize(roleEntries, range);
+          const visible = roleEntries.filter((item) => intersection(item, range));
+          if (!visible.length) continue;
           rows.push({
-            id: `${project.id}-${role}-${person.id}`,
-            label: person.name,
-            depth: 2,
-            detail: `${summarize(work, range).hours} h`,
-            bars: work.map((item) => this.assignmentBar(item, person.name, project.tone)),
+            id: `${project.id}-${role}`,
+            label: role,
+            depth: 1,
+            detail: plannedWork(subtotal),
+            bars: [],
           });
+          for (const person of people) {
+            const work = visible.filter((item) => item.personId === person.id);
+            if (!work.length) continue;
+            rows.push({
+              id: `${project.id}-${role}-${person.id}`,
+              label: person.name,
+              depth: 2,
+              detail: `${summarize(work, range).hours} h`,
+              bars: work.map((item) => this.assignmentBar(item, person.name, project.tone)),
+            });
+          }
         }
-      }
-      return rows;
-    });
+        return rows;
+      });
   });
 
   protected columns(bar: DateRange): string | null {
@@ -199,6 +226,22 @@ export class Planner {
 
   protected move(direction: -1 | 1): void {
     this.anchor.set(shiftPeriod(this.range(), this.zoom(), direction));
+  }
+
+  protected edit(assignment: Assignment, dialog: HTMLDialogElement): void {
+    this.editing.set(assignment);
+    this.hours.set(assignment.hoursPerDay);
+    dialog.showModal();
+  }
+
+  protected save(dialog: HTMLDialogElement): void {
+    const assignment = this.editing();
+    const hours = this.hours();
+    if (!assignment || !hours || hours <= 0 || hours > 8) return;
+    this.plan.assignments.update((items) =>
+      items.map((a) => (a.id === assignment.id ? { ...a, hoursPerDay: hours } : a)),
+    );
+    dialog.close();
   }
 
   protected toggle(projectId: string): void {
@@ -212,7 +255,11 @@ export class Planner {
   private assignmentBar(item: Assignment, label: string, tone: string): Bar {
     return {
       ...item,
-      label,
+      assignment: item,
+      label:
+        this.view() === 'person'
+          ? label + ' · ' + item.hoursPerDay * 12.5 + '%'
+          : item.hoursPerDay * 12.5 + '%',
       tone,
       details: `${dateLabel(item)} · ${item.role} · ${item.hoursPerDay} h/day`,
     };

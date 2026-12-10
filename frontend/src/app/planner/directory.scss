@@ -1,0 +1,146 @@
+:host {
+  min-width: 0;
+  overflow: auto;
+  background: var(--canvas);
+}
+main {
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  max-width: 82rem;
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+}
+h1 {
+  font-size: clamp(1.65rem, 2.3vw, 2.1rem);
+  letter-spacing: -0.055em;
+  margin: 0;
+  font-weight: 630;
+}
+header p,
+small,
+.columns {
+  color: var(--muted);
+}
+header p {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+input {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: white;
+  max-width: 100%;
+}
+.directory {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.columns,
+.directory > button {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  padding: 1rem 1.4rem;
+}
+.columns {
+  background: var(--subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.directory > button {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--grid);
+  background: white;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.directory > button:hover {
+  background: var(--hover);
+}
+.identity,
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.mark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--peach);
+  color: var(--peach-ink);
+  border-radius: 10px;
+  font-weight: 650;
+}
+.mark[data-tone='teal'] {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.mark[data-tone='ochre'] {
+  background: var(--slate);
+  color: var(--slate-ink);
+}
+.mark[data-tone='person'] {
+  border-radius: 50%;
+  background: var(--slate);
+  color: var(--slate-ink);
+}
+small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+}
+.metric {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.metric span {
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+.empty {
+  padding: 1rem;
+}
+.empty button {
+  color: var(--accent);
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .columns {
+    display: none;
+  }
+  .directory > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+  .identity {
+    grid-column: 1/-1;
+  }
+  .metric {
+    gap: 1rem;
+  }
+}

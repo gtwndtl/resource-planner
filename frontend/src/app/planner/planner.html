@@ -1,5 +1,32 @@
-﻿<main class="planner">
+<main class="planner">
   <section class="schedule" aria-label="Schedule">
+    <aside class="rail" aria-label="Calendar navigation">
+      <label for="project-filter">Project</label>
+      <select
+        id="project-filter"
+        [ngModel]="plan.projectFilter()"
+        (ngModelChange)="plan.projectFilter.set($event)"
+      >
+        <option value="">All projects</option>
+        @for (p of plan.projects; track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+      <label for="person-filter">Person</label>
+      <select
+        id="person-filter"
+        [ngModel]="plan.personFilter()"
+        (ngModelChange)="plan.personFilter.set($event)"
+      >
+        <option value="">Everyone</option>
+        @for (p of people; track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+      <span class="period-total"
+        >{{ totals().people }} people · {{ totals().hours }} planned hours</span
+      >
+    </aside>
     <div class="toolbar">
       <div class="period-heading">
         <h1>Planner</h1>
@@ -95,6 +122,9 @@
 
     @if (!mobileTimeline()) {
       <div class="mobile-list" aria-label="Schedule list">
+        @if (!rows().length) {
+          <p class="empty">No assignments match these filters.</p>
+        }
         @for (row of rows(); track row.id) {
           <div
             class="list-row"
@@ -118,12 +148,16 @@
             @if (row.period) {
               <span class="row-detail period">{{ row.period }}</span>
             }
-            @if (view() === 'person') {
+            @if (view() === 'person' || row.depth === 2) {
               @for (bar of row.bars; track bar.id) {
-                @if (columns(bar)) {
-                  <span class="list-assignment" [attr.data-tone]="bar.tone">
+                @if (columns(bar) && bar.assignment; as assignment) {
+                  <button
+                    class="list-assignment"
+                    [attr.data-tone]="bar.tone"
+                    (click)="edit(assignment, editor)"
+                  >
                     {{ bar.label }} <small>{{ bar.details }}</small>
-                  </span>
+                  </button>
                 }
               }
             }
@@ -159,6 +193,21 @@
                   </div>
                 }
               </div>
+            } @else {
+              <div class="day-grid week-ticks" aria-label="Week starting dates">
+                @for (date of days(); track date.value) {
+                  @if (
+                    date.weekday === 'Mon' &&
+                    (zoom() !== 'half' ||
+                      date.number <= 7 ||
+                      (date.number >= 15 && date.number <= 21))
+                  ) {
+                    <span [style.grid-column]="date.value - range().start + 1">{{
+                      date.number
+                    }}</span>
+                  }
+                }
+              </div>
             }
           </div>
         </div>
@@ -188,22 +237,37 @@
               <div class="day-grid bars">
                 @for (bar of row.bars; track bar.id) {
                   @if (columns(bar); as placement) {
-                    <div
-                      class="bar"
-                      role="img"
-                      [attr.data-tone]="bar.tone"
-                      [style.grid-column]="placement"
-                      tabindex="0"
-                      [attr.aria-label]="bar.label + ', ' + bar.details"
-                      [title]="bar.label + ' ยท ' + bar.details"
-                    >
-                      {{ bar.label }}
-                    </div>
+                    @if (bar.assignment; as assignment) {
+                      <button
+                        class="bar"
+                        type="button"
+                        (click)="edit(assignment, editor)"
+                        [attr.data-tone]="bar.tone"
+                        [style.grid-column]="placement"
+                        tabindex="0"
+                        [attr.aria-label]="bar.label + ', ' + bar.details"
+                        [title]="bar.details"
+                      >
+                        {{ bar.label }}
+                      </button>
+                    } @else {
+                      <div
+                        class="project-span"
+                        [attr.data-tone]="bar.tone"
+                        [style.grid-column]="placement"
+                        [title]="bar.details"
+                      >
+                        {{ bar.details }}
+                      </div>
+                    }
                   }
                 }
               </div>
             </div>
           </div>
+        }
+        @if (!rows().length) {
+          <p class="empty">No assignments match these filters.</p>
         }
         <div class="timeline-floor" aria-hidden="true">
           <div class="row-label"></div>
@@ -220,8 +284,44 @@
       <div
         [class.weekend]="detailed() && date.weekend"
         [class.month-boundary]="date.first"
+        [class.week-boundary]="!detailed() && date.weekday === 'Mon'"
         [class.today]="date.value === currentDay"
       ></div>
     }
   </div>
 </ng-template>
+<dialog #editor aria-labelledby="edit-title" (close)="editing.set(null)">
+  @if (editing(); as assignment) {
+    <form ngNativeValidate (submit)="$event.preventDefault(); save(editor)">
+      <header><h2 id="edit-title">Edit allocation</h2></header>
+      <h3>{{ editorTitle() }}</h3>
+      <p class="row-detail">{{ dateLabel(assignment) }} · {{ assignment.role }}</p>
+      <label for="hours">Hours per weekday</label>
+      <input
+        id="hours"
+        name="hours"
+        type="number"
+        min="0.25"
+        max="8"
+        step="0.25"
+        required
+        [ngModel]="hours()"
+        (ngModelChange)="hours.set($event)"
+      />
+      <div class="capacity">
+        <label for="capacity-meter">Peak weekday workload</label>
+        <meter id="capacity-meter" min="0" [max]="peak() > 8 ? peak() : 8" [value]="peak()"></meter>
+        <p aria-live="polite" [class.over]="peak() > 8">
+          {{ peak() }} of 8 hours
+          @if (peak() > 8) {
+            · Over capacity
+          }
+        </p>
+      </div>
+      <footer>
+        <button pButton severity="secondary" type="button" (click)="editor.close()">Cancel</button>
+        <button pButton type="submit">Save allocation</button>
+      </footer>
+    </form>
+  }
+</dialog>
