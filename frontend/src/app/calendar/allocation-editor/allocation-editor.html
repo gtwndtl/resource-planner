@@ -1,0 +1,35 @@
+<dialog #dialog aria-labelledby="edit-title" (close)="editing.set(null)">
+  @if (editing(); as assignment) {
+    <form ngNativeValidate (submit)="$event.preventDefault(); save(dialog)">
+      <header><h2 id="edit-title">Edit allocation</h2></header>
+      <h3>{{ editorTitle() }}</h3>
+      <p class="row-detail">{{ dateLabel(assignment) }} · {{ assignment.role }}</p>
+      <label for="hours">Hours per weekday</label>
+      <input
+        id="hours"
+        name="hours"
+        type="number"
+        min="0.25"
+        max="8"
+        step="0.25"
+        required
+        [ngModel]="hours()"
+        (ngModelChange)="hours.set($event)"
+      />
+      <div class="capacity">
+        <label for="capacity-meter">Peak weekday workload</label>
+        <meter id="capacity-meter" min="0" [max]="peak() > 8 ? peak() : 8" [value]="peak()"></meter>
+        <p aria-live="polite" [class.over]="peak() > 8">
+          {{ peak() }} of 8 hours
+          @if (peak() > 8) {
+            · Over capacity
+          }
+        </p>
+      </div>
+      <footer>
+        <button pButton severity="secondary" type="button" (click)="dialog.close()">Cancel</button>
+        <button pButton type="submit">Save allocation</button>
+      </footer>
+    </form>
+  }
+</dialog>

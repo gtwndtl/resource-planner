@@ -1,0 +1,44 @@
+<main>
+  <header>
+    <div>
+      <h1>Projects</h1>
+      <p>
+        {{ entries().length }}
+        {{ 'projects in the delivery plan' }}
+      </p>
+    </div>
+    <input
+      type="search"
+      [attr.aria-label]="'Search projects'"
+      [placeholder]="'Search projects'"
+      [value]="search()"
+      (input)="search.set($event.target.value)"
+    />
+  </header>
+  <div class="directory">
+    <div class="columns" aria-hidden="true">
+      <span>{{ 'Project schedule' }}</span><span>{{ 'Team size' }}</span
+      ><span>{{ 'Planned work' }}</span>
+    </div>
+    @for (entry of results(); track entry.id) {
+      <button (click)="open(entry.id)">
+        <span class="identity"
+          ><span class="mark" [attr.data-tone]="entry.marker" aria-hidden="true">{{
+            entry.name[0]
+          }}</span
+          ><span
+            ><strong>{{ entry.name }}</strong
+            ><small>{{ entry.detail }}</small></span
+          ></span
+        >
+        <span>{{ entry.context }}</span><span class="metric"
+          >{{ entry.metric }} <span aria-hidden="true">›</span></span
+        >
+      </button>
+    } @empty {
+      <p class="empty">
+        No matches for “{{ search() }}”. <button (click)="search.set('')">Clear search</button>
+      </p>
+    }
+  </div>
+</main>

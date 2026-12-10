@@ -1,0 +1,117 @@
+<div
+  class="scroll"
+  [class.show-mobile]="showMobile()"
+  tabindex="0"
+  role="region"
+  aria-label="Scrollable timeline"
+>
+  <div class="timeline" [class.detailed]="detailed()" [style.--days]="dayCount()">
+    <div class="timeline-header">
+      <div class="row-label header-label">
+        {{ view() === 'project' ? 'Project' : 'Person' }}
+      </div>
+      <div class="dates">
+        <div class="day-grid months">
+          @for (heading of headings(); track heading.day) {
+            <div [style.grid-column]="'span ' + heading.span">{{ heading.label }}</div>
+          }
+        </div>
+        @if (detailed()) {
+          <div class="day-grid dates-by-day">
+            @for (date of days(); track date.value) {
+              <div [class.weekend]="date.weekend" [class.today]="date.value === currentDay()">
+                <span>{{ date.weekday }}</span>
+                <strong>{{ date.number }}</strong>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="day-grid week-ticks" aria-label="Week starting dates">
+            @for (date of days(); track date.value) {
+              @if (
+                date.weekday === 'Mon' &&
+                (zoom() !== 'half' || date.number <= 7 || (date.number >= 15 && date.number <= 21))
+              ) {
+                <span [style.grid-column]="date.value - range().start + 1">{{ date.number }}</span>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @for (row of rows(); track row.id) {
+      <div class="timeline-row" [class.group]="row.depth === 0" [class.role]="row.depth === 1">
+        <div class="row-label" [style.--depth]="row.depth">
+          @if (view() === 'project' && row.depth === 0) {
+            <button
+              type="button"
+              class="expand"
+              [attr.aria-expanded]="expanded().has(row.id)"
+              (click)="toggleProject.emit(row.id)"
+            >
+              <svg lucideChevronRight size="15" aria-hidden="true"></svg>{{ row.label }}
+            </button>
+          } @else {
+            <span class="row-name">{{ row.label }}</span>
+          }
+          <span class="row-detail">{{ row.detail }}</span>
+          @if (row.period) {
+            <span class="row-detail period">{{ row.period }}</span>
+          }
+        </div>
+        <div class="tracks">
+          <ng-container [ngTemplateOutlet]="dateGuides" />
+          <div class="day-grid bars">
+            @for (bar of row.bars; track bar.id) {
+              @if (columns(bar); as placement) {
+                @if (bar.assignment; as assignment) {
+                  <button
+                    class="bar"
+                    type="button"
+                    (click)="selectAssignment.emit(assignment)"
+                    [attr.data-tone]="bar.tone"
+                    [style.grid-column]="placement"
+                    tabindex="0"
+                    [attr.aria-label]="bar.label + ', ' + bar.details"
+                    [title]="bar.details"
+                  >
+                    {{ bar.label }}
+                  </button>
+                } @else {
+                  <div
+                    class="project-span"
+                    [attr.data-tone]="bar.tone"
+                    [style.grid-column]="placement"
+                    [title]="bar.details"
+                  >
+                    {{ bar.details }}
+                  </div>
+                }
+              }
+            }
+          </div>
+        </div>
+      </div>
+    }
+    @if (!rows().length) {
+      <p class="empty">No assignments match these filters.</p>
+    }
+    <div class="timeline-floor" aria-hidden="true">
+      <div class="row-label"></div>
+      <div class="tracks"><ng-container [ngTemplateOutlet]="dateGuides" /></div>
+    </div>
+  </div>
+</div>
+<ng-template #dateGuides>
+  <div class="day-grid guides" aria-hidden="true">
+    @for (date of days(); track date.value) {
+      <div
+        [class.weekend]="detailed() && date.weekend"
+        [class.month-boundary]="date.first"
+        [class.week-boundary]="!detailed() && date.weekday === 'Mon'"
+        [class.today]="date.value === currentDay()"
+      ></div>
+    }
+  </div>
+</ng-template>

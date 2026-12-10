@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { asDate, day } from './planner-data';
+import { asDate, day } from '../../planning/calendar-dates';
 
 @Component({
   selector: 'app-month-picker',

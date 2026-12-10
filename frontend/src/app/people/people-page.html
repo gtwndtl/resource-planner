@@ -1,25 +1,24 @@
 <main>
   <header>
     <div>
-      <h1>{{ isProjects ? 'Projects' : 'People' }}</h1>
+      <h1>People</h1>
       <p>
         {{ entries().length }}
-        {{ isProjects ? 'projects in the delivery plan' : 'people on the delivery team' }}
+        {{ 'people on the delivery team' }}
       </p>
     </div>
     <input
       type="search"
-      [attr.aria-label]="isProjects ? 'Search projects' : 'Search people'"
-      [placeholder]="isProjects ? 'Search projects' : 'Search people or roles'"
+      [attr.aria-label]="'Search people'"
+      [placeholder]="'Search people or roles'"
       [value]="search()"
       (input)="search.set($event.target.value)"
     />
   </header>
   <div class="directory">
     <div class="columns" aria-hidden="true">
-      <span>{{ isProjects ? 'Project schedule' : 'Team member' }}</span
-      ><span>{{ isProjects ? 'Team size' : 'Assigned to' }}</span
-      ><span>{{ isProjects ? 'Planned work' : 'Peak workload' }}</span>
+      <span>{{ 'Team member' }}</span><span>{{ 'Assigned to' }}</span
+      ><span>{{ 'Peak workload' }}</span>
     </div>
     @for (entry of results(); track entry.id) {
       <button (click)="open(entry.id)">

@@ -1,0 +1,87 @@
+dialog label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: 2rem 0 0.5rem;
+}
+dialog input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+.row-detail {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+dialog {
+  box-sizing: border-box;
+  width: min(25rem, 100%);
+  max-width: 100%;
+  margin: auto 0 auto auto;
+  height: 100dvh;
+  max-height: none;
+  padding: 2rem 1.5rem;
+  border: 0;
+  border-radius: 20px 0 0 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: -12px 0 48px #182e4b16;
+}
+dialog::backdrop {
+  background: #253b4638;
+}
+dialog h2 {
+  letter-spacing: -0.04em;
+}
+dialog label {
+  display: block;
+  margin: 2rem 0 0.5rem;
+}
+dialog input {
+  font-size: 1rem;
+}
+dialog button {
+  margin-right: 0.5rem;
+}
+dialog .over {
+  color: #98421f;
+}
+.capacity {
+  padding: 1rem;
+  margin: 1.5rem 0;
+  background: var(--app-bg);
+  border-radius: 12px;
+}
+.capacity label {
+  margin: 0 0 0.75rem;
+}
+.capacity p {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+.capacity meter {
+  width: 100%;
+}
+dialog form {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+dialog h3 {
+  font-size: 1.05rem;
+  margin: 1.2rem 0 0.25rem;
+}
+dialog footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1rem;
+}
+dialog button {
+  min-height: 44px;
+}

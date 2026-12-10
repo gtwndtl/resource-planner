@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { LucideCalendarDays, LucideFolder, LucideUsers } from '@lucide/angular';
-import { MonthPicker } from './planner/month-picker';
-import { PlannerStore } from './planner/planner-store';
+import { MonthPicker } from './shared/month-picker/month-picker';
+import { CalendarState } from './calendar/calendar-state';
 
 @Component({
   imports: [
@@ -19,7 +19,7 @@ import { PlannerStore } from './planner/planner-store';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly plan = inject(PlannerStore);
+  protected readonly plan = inject(CalendarState);
   private readonly router = inject(Router);
   protected jump(day: number): void {
     this.plan.anchor.set(day);

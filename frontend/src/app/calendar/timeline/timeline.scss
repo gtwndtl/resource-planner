@@ -1,0 +1,241 @@
+:host {
+  display: block;
+  grid-area: calendar;
+  min-height: 0;
+  min-width: 0;
+}
+.scroll {
+  height: calc(100% - 1rem);
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  margin: 0 clamp(0.75rem, 1.6vw, 1.5rem) 1rem;
+}
+.timeline {
+  --label-width: clamp(12rem, 16vw, 16rem);
+  min-width: 49rem;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.timeline.detailed {
+  min-width: max(100%, calc(var(--label-width) + var(--days) * 2.7rem));
+}
+.timeline-header,
+.timeline-row,
+.timeline-floor {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  border-bottom: 1px solid var(--grid);
+}
+.timeline-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--subtle);
+}
+.timeline-floor {
+  flex: 1;
+  border: 0;
+}
+.timeline-floor .row-label {
+  min-height: 0;
+  padding: 0;
+}
+.row-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 2rem;
+  padding: 0.48rem 0.7rem 0.48rem calc(1rem + var(--depth, 0) * 0.8rem);
+  border-right: 1px solid var(--line);
+  background: white;
+}
+.header-label {
+  background: var(--subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.group .row-label {
+  background: #fdfdfb;
+}
+.role .row-label {
+  min-height: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  background: #f8faf7;
+}
+.role .row-name,
+.list-row.role strong {
+  font-size: 0.69rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.row-name,
+.expand {
+  font-size: 0.88rem;
+  font-weight: 560;
+}
+.row-detail {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.expand {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font-weight: 640;
+}
+.expand svg {
+  color: var(--muted);
+}
+.expand[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+}
+.months div {
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.7rem 0.65rem 0.4rem;
+  font-size: 0.81rem;
+  font-weight: 620;
+}
+.week-ticks {
+  padding: 0.3rem 0;
+  font-size: 0.69rem;
+}
+.week-ticks span {
+  padding-left: 3px;
+}
+.dates-by-day div {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 0.4rem 0.1rem;
+  font-size: 0.73rem;
+}
+.weekend {
+  background: #f0f3ee88;
+}
+.dates-by-day .today {
+  background: var(--selection);
+  color: var(--accent);
+}
+.tracks {
+  position: relative;
+  display: grid;
+}
+.guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.month-boundary {
+  border-left: 1px solid var(--line);
+}
+.week-boundary,
+.detailed .guides > div {
+  border-left: 1px solid var(--grid);
+}
+.guides .today {
+  box-shadow: inset 2px 0 #608a7a;
+}
+.bars {
+  position: relative;
+  grid-auto-flow: dense;
+  grid-auto-rows: minmax(1.7rem, 1fr);
+  gap: 0.25rem 0;
+  padding: 0.35rem 0;
+}
+[data-tone] {
+  --wash: var(--peach);
+  --tone: var(--peach-ink);
+  --edge: var(--peach-edge);
+}
+[data-tone='teal'] {
+  --wash: var(--mint);
+  --tone: var(--mint-ink);
+  --edge: var(--mint-edge);
+}
+[data-tone='ochre'] {
+  --wash: var(--slate);
+  --tone: var(--slate-ink);
+  --edge: var(--slate-edge);
+}
+.bar,
+.list-assignment {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--tone);
+  background: var(--wash);
+  font-size: 0.78rem;
+  font-weight: 560;
+  text-align: left;
+  cursor: pointer;
+}
+.bar {
+  align-self: center;
+  min-width: 0;
+  margin-inline: 2px;
+  padding: 0.46rem 0.55rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar:hover,
+.list-assignment:hover {
+  border-color: var(--edge);
+}
+.project-span {
+  align-self: center;
+  margin: 0 2px;
+  padding: 0 0.25rem 0.25rem;
+  border-bottom: 2px solid var(--edge);
+  color: var(--tone);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 650px) {
+  .scroll {
+    display: none;
+  }
+  .scroll.show-mobile {
+    display: block;
+    height: 70dvh;
+  }
+  .timeline {
+    --label-width: 9rem;
+  }
+}
+@media (max-width: 650px) {
+  :host {
+    display: none;
+  }
+  :host(.show-mobile) {
+    display: block;
+  }
+}

@@ -1,0 +1,187 @@
+<main class="planner">
+  <section class="schedule" aria-label="Schedule">
+    <aside class="rail" aria-label="Calendar navigation">
+      <label for="project-filter">Project</label>
+      <select
+        id="project-filter"
+        [ngModel]="plan.projectFilter()"
+        (ngModelChange)="plan.projectFilter.set($event)"
+      >
+        <option value="">All projects</option>
+        @for (p of plan.projects; track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+      <label for="person-filter">Person</label>
+      <select
+        id="person-filter"
+        [ngModel]="plan.personFilter()"
+        (ngModelChange)="plan.personFilter.set($event)"
+      >
+        <option value="">Everyone</option>
+        @for (p of people; track p.id) {
+          <option [value]="p.id">{{ p.name }}</option>
+        }
+      </select>
+      <span class="period-total"
+        >{{ totals().people }} people · {{ totals().hours }} planned hours</span
+      >
+    </aside>
+    <div class="toolbar">
+      <div class="period-heading">
+        <h1>Planner</h1>
+        <p class="range" aria-live="polite">{{ rangeLabel() }}</p>
+      </div>
+      <div class="view-controls" role="group" aria-label="Group timeline by">
+        <button
+          pButton
+          size="small"
+          [text]="view() !== 'project'"
+          type="button"
+          [class.selected]="view() === 'project'"
+          [attr.aria-pressed]="view() === 'project'"
+          (click)="view.set('project')"
+        >
+          By project
+        </button>
+        <button
+          pButton
+          size="small"
+          [text]="view() !== 'person'"
+          type="button"
+          [class.selected]="view() === 'person'"
+          [attr.aria-pressed]="view() === 'person'"
+          (click)="view.set('person')"
+        >
+          By person
+        </button>
+      </div>
+      <div class="date-controls">
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          aria-label="Previous period"
+          (click)="move(-1)"
+        >
+          <svg lucideChevronLeft size="16" aria-hidden="true"></svg>
+        </button>
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          (click)="anchor.set(currentDay)"
+        >
+          Today
+        </button>
+        <button
+          pButton
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          type="button"
+          aria-label="Next period"
+          (click)="move(1)"
+        >
+          <svg lucideChevronRight size="16" aria-hidden="true"></svg>
+        </button>
+        <p-select
+          [options]="zoomOptions"
+          optionLabel="label"
+          optionValue="value"
+          ariaLabel="Range"
+          size="small"
+          [ngModel]="zoom()"
+          (ngModelChange)="zoom.set($event)"
+        >
+          <ng-template #dropdownicon
+            ><svg lucideChevronDown size="16" aria-hidden="true"></svg
+          ></ng-template>
+        </p-select>
+      </div>
+      <button
+        pButton
+        size="small"
+        [text]="true"
+        type="button"
+        class="mobile-switch"
+        [attr.aria-pressed]="mobileTimeline()"
+        (click)="mobileTimeline.set(!mobileTimeline())"
+      >
+        @if (mobileTimeline()) {
+          <svg lucideList size="16" aria-hidden="true"></svg> Show list
+        } @else {
+          <svg lucideCalendarDays size="16" aria-hidden="true"></svg> Show timeline
+        }
+      </button>
+    </div>
+
+    @if (!mobileTimeline()) {
+      <div class="mobile-list" aria-label="Schedule list">
+        @if (!rows().length) {
+          <p class="empty">No assignments match these filters.</p>
+        }
+        @for (row of rows(); track row.id) {
+          <div
+            class="list-row"
+            [class.group]="row.depth === 0"
+            [class.role]="row.depth === 1"
+            [style.--depth]="row.depth"
+          >
+            @if (view() === 'project' && row.depth === 0) {
+              <button
+                type="button"
+                class="expand"
+                [attr.aria-expanded]="expanded().has(row.id)"
+                (click)="toggle(row.id)"
+              >
+                <svg lucideChevronRight size="15" aria-hidden="true"></svg>{{ row.label }}
+              </button>
+            } @else {
+              <strong>{{ row.label }}</strong>
+            }
+            <span class="row-detail">{{ row.detail }}</span>
+            @if (row.period) {
+              <span class="row-detail period">{{ row.period }}</span>
+            }
+            @if (view() === 'person' || row.depth === 2) {
+              @for (bar of row.bars; track bar.id) {
+                @if (columns(bar) && bar.assignment; as assignment) {
+                  <button
+                    class="list-assignment"
+                    [attr.data-tone]="bar.tone"
+                    (click)="editor.open(assignment)"
+                  >
+                    {{ bar.label }} <small>{{ bar.details }}</small>
+                  </button>
+                }
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <app-timeline
+      [rows]="rows()"
+      [days]="days()"
+      [headings]="headings()"
+      [dayCount]="dayCount()"
+      [range]="range()"
+      [detailed]="detailed()"
+      [zoom]="zoom()"
+      [view]="view()"
+      [expanded]="expanded()"
+      [currentDay]="currentDay"
+      [showMobile]="mobileTimeline()"
+      (toggleProject)="toggle($event)"
+      (selectAssignment)="editor.open($event)"
+    />
+  </section>
+</main>
+
+<app-allocation-editor #editor />

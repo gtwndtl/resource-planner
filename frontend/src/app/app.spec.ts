@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Planner } from './planner/planner';
+import { CalendarPage } from './calendar/calendar-page';
 
-describe('Planner page', () => {
+describe('Calendar page', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: '', component: Planner }])],
+      providers: [provideRouter([{ path: '', component: CalendarPage }])],
     });
   });
 

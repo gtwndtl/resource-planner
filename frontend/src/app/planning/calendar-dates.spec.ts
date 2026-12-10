@@ -1,4 +1,7 @@
-import { day, shiftPeriod, summarize, visibleRange, type Assignment } from './planner-data';
+import { summarize } from './workload';
+import { day, shiftPeriod, visibleRange } from './calendar-dates';
+
+import type { Assignment } from './planning-models';
 
 const assignment: Assignment = {
   id: 'one',
